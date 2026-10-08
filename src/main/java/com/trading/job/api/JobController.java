@@ -18,9 +18,9 @@ import java.util.List;
 
 /**
  * 【職責】對外 API 入口：提供 JOB-A~D 手動觸發與 PnL／失敗指令查詢。
- * 【技巧】薄 {@code @RestController}：收參數、轉交 Service、組 DTO／{@link JobRunResponse}。
- * 【概念】手動觸發與 cron 共用同一 Service，方便本機驗證與運維補跑；Controller 不寫商業規則。
- * 【邊界】不負責排程、不直接存取 Repository、不做風控。
+ * <p>【技巧】薄 {@code @RestController}：收參數、轉交 Service、組 DTO／{@link JobRunResponse}。
+ * <p>【概念】手動觸發與 cron 共用同一 Service，方便本機驗證與運維補跑；Controller 不寫商業規則。
+ * <p>【邊界】不負責排程、不直接存取 Repository、不做風控。
  */
 @Tag(name = "Jobs", description = "排程 Job（JOB-A 超時取消 / JOB-B PnL 快照 / JOB-C 失敗重試 / JOB-D 資料清理）")
 @RestController
@@ -44,8 +44,8 @@ public class JobController {
 
     /**
      * 【職責】手動觸發 JOB-A：取消逾時未成交訂單。
-     * 【技巧】POST 無 body；回傳 {@link JobRunResponse#of}。
-     * 【概念】與 cron 路徑相同邏輯，只是觸發來源改為 HTTP。
+     * <p>【技巧】POST 無 body；回傳 {@link JobRunResponse#of}。
+     * <p>【概念】與 cron 路徑相同邏輯，只是觸發來源改為 HTTP。
      *
      * @return 執行結果（job 代碼、影響筆數、說明）
      */
@@ -58,8 +58,8 @@ public class JobController {
 
     /**
      * 【職責】手動觸發 JOB-B：建立當日 PnL／持倉結算快照。
-     * 【技巧】委派 {@link PnlSnapshotService#captureSnapshot()}。
-     * 【概念】日結可補跑；冪等由 Service 保證。
+     * <p>【技巧】委派 {@link PnlSnapshotService#captureSnapshot()}。
+     * <p>【概念】日結可補跑；冪等由 Service 保證。
      *
      * @return 執行結果（寫入快照筆數）
      */
@@ -72,8 +72,8 @@ public class JobController {
 
     /**
      * 【職責】手動觸發 JOB-C：重試到期的失敗下單指令。
-     * 【技巧】委派 {@link FailedCommandService#retryFailedCommands()}。
-     * 【概念】運維可在觀察到暫態故障恢復後立刻補跑，不必等下一個 cron。
+     * <p>【技巧】委派 {@link FailedCommandService#retryFailedCommands()}。
+     * <p>【概念】運維可在觀察到暫態故障恢復後立刻補跑，不必等下一個 cron。
      *
      * @return 執行結果（成功重放筆數）
      */
@@ -86,8 +86,8 @@ public class JobController {
 
     /**
      * 【職責】手動觸發 JOB-D：清理過期審計事件與終態失敗指令。
-     * 【技巧】把 {@link DataCleanupService.CleanupResult} 彙總成 affected + detail 字串。
-     * 【概念】detail 保留分項數字，方便對帳「刪了哪些類資料」。
+     * <p>【技巧】把 {@link DataCleanupService.CleanupResult} 彙總成 affected + detail 字串。
+     * <p>【概念】detail 保留分項數字，方便對帳「刪了哪些類資料」。
      *
      * @return 執行結果（刪除總筆數與明細）
      */
@@ -102,8 +102,8 @@ public class JobController {
 
     /**
      * 【職責】查詢 PnL 結算快照（JOB-B 輸出）。
-     * 【技巧】可選 {@code date} query；實體 stream map 成 {@link PnlSnapshotResponse}。
-     * 【概念】API 回傳投影 DTO，不直接暴露 JPA entity（避免懶載入／內部欄位外洩）。
+     * <p>【技巧】可選 {@code date} query；實體 stream map 成 {@link PnlSnapshotResponse}。
+     * <p>【概念】API 回傳投影 DTO，不直接暴露 JPA entity（避免懶載入／內部欄位外洩）。
      *
      * @param date 快照日期；未指定則為今日
      * @return 該日各標的快照列表
@@ -120,8 +120,8 @@ public class JobController {
 
     /**
      * 【職責】查詢失敗指令 DLQ（JOB-C 佇列）。
-     * 【技巧】可選 {@code status} 過濾；map 成 {@link FailedCommandResponse}。
-     * 【概念】給運維／教學觀察重試狀態，不是下單入口。
+     * <p>【技巧】可選 {@code status} 過濾；map 成 {@link FailedCommandResponse}。
+     * <p>【概念】給運維／教學觀察重試狀態，不是下單入口。
      *
      * @param status 可選狀態過濾；未指定則回傳近期筆數上限內全部
      * @return 失敗指令列表

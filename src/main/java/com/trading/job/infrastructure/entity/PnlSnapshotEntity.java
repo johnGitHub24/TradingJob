@@ -11,9 +11,9 @@ import java.time.OffsetDateTime;
 
 /**
  * 【職責】PnL／持倉日結快照實體（{@code pnl_snapshots}）。
- * 【技巧】JPA entity；以 {@code snapshotDate + symbol} 表達「某日某標的」結算點。
- * 【概念】快照是不可變歷史點；與即時 {@code positions} 分離，重跑同日靠應用層冪等跳過。
- * 【邊界】getter／setter 併入類別說明。
+ * <p>【技巧】JPA entity；以 {@code snapshotDate + symbol} 表達「某日某標的」結算點。
+ * <p>【概念】快照是不可變歷史點；與即時 {@code positions} 分離，重跑同日靠應用層冪等跳過。
+ * <p>【邊界】getter／setter 併入類別說明。
  */
 @Getter
 @Setter

@@ -7,9 +7,9 @@ import org.springframework.context.annotation.Configuration;
 
 /**
  * 【職責】Engine REST 客戶端設定（{@code trading.engine.*}）。
- * 【技巧】{@code @ConfigurationProperties(prefix = "trading.engine")}。
- * 【概念】把下游位址外置，本機／Docker／正式只需改設定，不必改程式。
- * 【邊界】不含認證密鑰細節；正式環境請用環境變數覆寫 baseUrl。
+ * <p>【技巧】{@code @ConfigurationProperties(prefix = "trading.engine")}。
+ * <p>【概念】把下游位址外置，本機／Docker／正式只需改設定，不必改程式。
+ * <p>【邊界】不含認證密鑰細節；正式環境請用環境變數覆寫 baseUrl。
  */
 @Getter
 @Setter

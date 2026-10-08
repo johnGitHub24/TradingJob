@@ -29,9 +29,9 @@ import static org.mockito.Mockito.when;
 
 /**
  * 【職責】{@link StaleOrderCancellationService} 單元測試：覆蓋 JOB-A 取消、空結果、批次與狀態過濾。
- * 【技巧】Mockito {@code @ExtendWith}；ArgumentCaptor 驗證查詢狀態集合。
- * 【概念】不碰真實 DB，專注「取消規則與副作用（save／事件）」是否正確。
- * 【技巧驗證】僅掃描 NEW／PARTIALLY_FILLED；空結果不寫庫。
+ * <p>【技巧】Mockito {@code @ExtendWith}；ArgumentCaptor 驗證查詢狀態集合。
+ * <p>【概念】不碰真實 DB，專注「取消規則與副作用（save／事件）」是否正確。
+ * <p>【技巧驗證】僅掃描 NEW／PARTIALLY_FILLED；空結果不寫庫。
  */
 @ExtendWith(MockitoExtension.class)
 class StaleOrderCancellationServiceTest {
@@ -64,7 +64,7 @@ class StaleOrderCancellationServiceTest {
 
     /**
      * CASE-JOB-STALE-001：逾時訂單標記 CANCELLED 並寫事件。
-     * Given: 一筆 NEW 逾時單；When: cancelStaleOrders；Then: CANCELLED + rejectReason + CANCELLED 事件。
+     * <br>Given: 一筆 NEW 逾時單；When: cancelStaleOrders；Then: CANCELLED + rejectReason + CANCELLED 事件。
      */
     @Test
     void JOB_STALE_001_CANCEL_marksStaleOrdersCancelledAndLogsEvent() {
@@ -83,7 +83,7 @@ class StaleOrderCancellationServiceTest {
 
     /**
      * CASE-JOB-STALE-002：無逾時單回傳 0 且不寫庫。
-     * Given: 查詢空列表；When: cancelStaleOrders；Then: 0、不 save、不 log。
+     * <br>Given: 查詢空列表；When: cancelStaleOrders；Then: 0、不 save、不 log。
      */
     @Test
     void JOB_STALE_002_EMPTY_noStaleOrders_returnsZero() {
@@ -99,7 +99,7 @@ class StaleOrderCancellationServiceTest {
 
     /**
      * CASE-JOB-STALE-003：批次取消多筆。
-     * Given: NEW + PARTIALLY_FILLED 各一；When: cancel；Then: 回傳 2、save 兩次。
+     * <br>Given: NEW + PARTIALLY_FILLED 各一；When: cancel；Then: 回傳 2、save 兩次。
      */
     @Test
     void JOB_STALE_003_MULTI_cancelsAllReturnedOrders() {
@@ -114,7 +114,7 @@ class StaleOrderCancellationServiceTest {
 
     /**
      * CASE-JOB-STALE-004：查詢僅掃描可取消狀態。
-     * Given: 任意呼叫；When: cancelStaleOrders；Then: 狀態集合為 NEW、PARTIALLY_FILLED。
+     * <br>Given: 任意呼叫；When: cancelStaleOrders；Then: 狀態集合為 NEW、PARTIALLY_FILLED。
      */
     @Test
     void JOB_STALE_004_onlyScansCancellableStatuses() {

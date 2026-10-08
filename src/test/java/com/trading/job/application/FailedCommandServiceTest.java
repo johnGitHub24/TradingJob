@@ -24,9 +24,9 @@ import static org.mockito.Mockito.when;
 
 /**
  * 【職責】{@link FailedCommandService} 單元測試：覆蓋 JOB-C 成功重放、退避、DEAD、風控終態。
- * 【技巧】Mock {@link OrderReplayPort}；{@code doThrow} 模擬暫態／風控例外。
- * 【概念】用例外類型區分「再試」與「結案」；計數 succeeded 不含風控結案。
- * 【技巧驗證】maxAttempts→DEAD；RiskRejectedException→SUCCEEDED。
+ * <p>【技巧】Mock {@link OrderReplayPort}；{@code doThrow} 模擬暫態／風控例外。
+ * <p>【概念】用例外類型區分「再試」與「結案」；計數 succeeded 不含風控結案。
+ * <p>【技巧驗證】maxAttempts→DEAD；RiskRejectedException→SUCCEEDED。
  */
 @ExtendWith(MockitoExtension.class)
 class FailedCommandServiceTest {
@@ -62,7 +62,7 @@ class FailedCommandServiceTest {
 
     /**
      * CASE-JOB-RETRY-001：重放成功標記 SUCCEEDED。
-     * Given: 一筆到期 PENDING；When: retryFailedCommands；Then: SUCCEEDED、attempts+1、呼叫 placeOrder。
+     * <br>Given: 一筆到期 PENDING；When: retryFailedCommands；Then: SUCCEEDED、attempts+1、呼叫 placeOrder。
      */
     @Test
     void JOB_RETRY_001_SUCCESS_replaysAndMarksSucceeded() {
@@ -81,7 +81,7 @@ class FailedCommandServiceTest {
 
     /**
      * CASE-JOB-RETRY-002：暫態失敗維持 PENDING 並排程下次重試。
-     * Given: placeOrder 拋 RuntimeException；When: retry；Then: PENDING、nextRetryAt 延後、failureReason 記錄。
+     * <br>Given: placeOrder 拋 RuntimeException；When: retry；Then: PENDING、nextRetryAt 延後、failureReason 記錄。
      */
     @Test
     void JOB_RETRY_002_BACKOFF_transientFailure_staysPendingAndReschedules() {
@@ -101,7 +101,7 @@ class FailedCommandServiceTest {
 
     /**
      * CASE-JOB-RETRY-003：達 maxAttempts 轉 DEAD。
-     * Given: attempts 已為 2 且重放再失敗；When: retry；Then: status=DEAD、attempts=3。
+     * <br>Given: attempts 已為 2 且重放再失敗；When: retry；Then: status=DEAD、attempts=3。
      */
     @Test
     void JOB_RETRY_003_DEAD_exceedsMaxAttempts_movesToDead() {
@@ -119,7 +119,7 @@ class FailedCommandServiceTest {
 
     /**
      * CASE-JOB-RETRY-004：風控拒絕視為終態，標記 SUCCEEDED 不再重試。
-     * Given: placeOrder 拋 RiskRejectedException；When: retry；Then: SUCCEEDED + failureReason 含 errorCode。
+     * <br>Given: placeOrder 拋 RiskRejectedException；When: retry；Then: SUCCEEDED + failureReason 含 errorCode。
      */
     @Test
     void JOB_RETRY_004_RISK_REJECT_terminalNoRetry() {
@@ -138,7 +138,7 @@ class FailedCommandServiceTest {
 
     /**
      * CASE-JOB-API-006：失敗指令列表可回空陣列。
-     * Given: Repository 分頁回空；When: findByStatus(null)；Then: 空列表。
+     * <br>Given: Repository 分頁回空；When: findByStatus(null)；Then: 空列表。
      */
     @Test
     void JOB_API_006_findByStatus_null_returnsEmptyList() {

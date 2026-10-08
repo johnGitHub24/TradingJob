@@ -8,8 +8,8 @@ import java.time.OffsetDateTime;
 
 /**
  * 【職責】失敗指令 DLQ 查詢回應（API 對外投影）。
- * 【技巧】Java {@code record} 不可變；由 Controller 自 entity 組裝。
- * 【概念】投影只暴露運維需要的欄位，隱藏 JPA／內部實作細節。
+ * <p>【技巧】Java {@code record} 不可變；由 Controller 自 entity 組裝。
+ * <p>【概念】投影只暴露運維需要的欄位，隱藏 JPA／內部實作細節。
  */
 public record FailedCommandResponse(
         Long id,

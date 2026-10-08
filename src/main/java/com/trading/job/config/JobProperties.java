@@ -7,9 +7,9 @@ import org.springframework.context.annotation.Configuration;
 
 /**
  * 【職責】綁定 JOB-A~D 與排程執行緒池設定（{@code trading.job.*}）。
- * 【技巧】{@code @ConfigurationProperties(prefix = "trading.job")} + 巢狀靜態類分組。
- * 【概念】把開關／cron／批次／保留天數集中成型別安全物件，比到處 {@code @Value} 散落好維護。
- * 【邊界】不含 Engine baseUrl（見 {@link EngineClientProperties}）；敏感值請用環境變數覆寫。
+ * <p>【技巧】{@code @ConfigurationProperties(prefix = "trading.job")} + 巢狀靜態類分組。
+ * <p>【概念】把開關／cron／批次／保留天數集中成型別安全物件，比到處 {@code @Value} 散落好維護。
+ * <p>【邊界】不含 Engine baseUrl（見 {@link EngineClientProperties}）；敏感值請用環境變數覆寫。
  */
 @Getter
 @Setter
@@ -25,8 +25,8 @@ public class JobProperties {
 
     /**
      * 【職責】Cron {@link org.springframework.scheduling.TaskScheduler} 執行緒池設定。
-     * 【技巧】poolSize／threadNamePrefix 對應 {@link SchedulingConfig}。
-     * 【概念】預設單執行緒會讓長任務堵住其他 cron；pool-size ≥ 2 可並行。
+     * <p>【技巧】poolSize／threadNamePrefix 對應 {@link SchedulingConfig}。
+     * <p>【概念】預設單執行緒會讓長任務堵住其他 cron；pool-size ≥ 2 可並行。
      */
     @Getter
     @Setter
@@ -37,8 +37,8 @@ public class JobProperties {
 
     /**
      * 【職責】JOB-A 逾時取消：開關、逾時秒數、批次大小、cron。
-     * 【技巧】巢狀 properties 對應 YAML {@code trading.job.stale-order}。
-     * 【概念】timeoutSeconds 是「多久沒成交算逾時」的業務門檻，不是 HTTP timeout。
+     * <p>【技巧】巢狀 properties 對應 YAML {@code trading.job.stale-order}。
+     * <p>【概念】timeoutSeconds 是「多久沒成交算逾時」的業務門檻，不是 HTTP timeout。
      */
     @Getter
     @Setter
@@ -51,8 +51,8 @@ public class JobProperties {
 
     /**
      * 【職責】JOB-B PnL 快照：開關與 cron（通常日結）。
-     * 【技巧】YAML {@code trading.job.pnl-snapshot}。
-     * 【概念】日結頻率用 cron 表達，不必在程式寫死「每天 0 點」。
+     * <p>【技巧】YAML {@code trading.job.pnl-snapshot}。
+     * <p>【概念】日結頻率用 cron 表達，不必在程式寫死「每天 0 點」。
      */
     @Getter
     @Setter
@@ -63,8 +63,8 @@ public class JobProperties {
 
     /**
      * 【職責】JOB-C 失敗重試：最大次數、退避秒數、批次與 cron。
-     * 【技巧】YAML {@code trading.job.retry}。
-     * 【概念】maxAttempts × backoffSeconds 決定暫態失敗的重試曲線；超過則 DEAD。
+     * <p>【技巧】YAML {@code trading.job.retry}。
+     * <p>【概念】maxAttempts × backoffSeconds 決定暫態失敗的重試曲線；超過則 DEAD。
      */
     @Getter
     @Setter
@@ -78,8 +78,8 @@ public class JobProperties {
 
     /**
      * 【職責】JOB-D 清理：事件／失敗指令保留天數、批次與 cron。
-     * 【技巧】YAML {@code trading.job.cleanup}。
-     * 【概念】兩種保留天數可分開調：稽核事件通常比 DLQ 終態列留更久。
+     * <p>【技巧】YAML {@code trading.job.cleanup}。
+     * <p>【概念】兩種保留天數可分開調：稽核事件通常比 DLQ 終態列留更久。
      */
     @Getter
     @Setter

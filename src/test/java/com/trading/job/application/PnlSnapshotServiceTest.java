@@ -24,9 +24,9 @@ import static org.mockito.Mockito.when;
 
 /**
  * 【職責】{@link PnlSnapshotService} 單元測試：覆蓋 JOB-B 寫入、空持倉與同日冪等。
- * 【技巧】{@code @InjectMocks} + Mock Repository；Captor 驗證快照欄位。
- * 【概念】冪等＝「已有同日同標的就不 save」，與整合測試的真實 DB 行為對齊。
- * 【技巧驗證】空持倉不寫入；已存在則 written=0。
+ * <p>【技巧】{@code @InjectMocks} + Mock Repository；Captor 驗證快照欄位。
+ * <p>【概念】冪等＝「已有同日同標的就不 save」，與整合測試的真實 DB 行為對齊。
+ * <p>【技巧驗證】空持倉不寫入；已存在則 written=0。
  */
 @ExtendWith(MockitoExtension.class)
 class PnlSnapshotServiceTest {
@@ -52,7 +52,7 @@ class PnlSnapshotServiceTest {
 
     /**
      * CASE-JOB-PNL-001：每個持倉寫一筆今日快照。
-     * Given: 一筆持倉且今日尚無快照；When: captureSnapshot；Then: written=1、欄位對齊持倉。
+     * <br>Given: 一筆持倉且今日尚無快照；When: captureSnapshot；Then: written=1、欄位對齊持倉。
      */
     @Test
     void JOB_PNL_001_SNAPSHOT_writesRowPerPosition() {
@@ -73,7 +73,7 @@ class PnlSnapshotServiceTest {
 
     /**
      * CASE-JOB-PNL-002：無持倉不寫入。
-     * Given: 持倉空；When: captureSnapshot；Then: 0 且不 save。
+     * <br>Given: 持倉空；When: captureSnapshot；Then: 0 且不 save。
      */
     @Test
     void JOB_PNL_002_EMPTY_noPositions_writesNothing() {
@@ -87,7 +87,7 @@ class PnlSnapshotServiceTest {
 
     /**
      * CASE-JOB-PNL-003：同日同標的已存在則跳過（冪等）。
-     * Given: 今日已有 BTCUSDT 快照；When: captureSnapshot；Then: written=0、不 save。
+     * <br>Given: 今日已有 BTCUSDT 快照；When: captureSnapshot；Then: written=0、不 save。
      */
     @Test
     void JOB_PNL_003_IDEMPOTENT_skipsSymbolAlreadySnapshottedToday() {
@@ -103,7 +103,7 @@ class PnlSnapshotServiceTest {
 
     /**
      * CASE-JOB-API-005：PnL 快照列表可回空陣列。
-     * Given: Repository 回空；When: findByDate(null)；Then: 空列表（日期預設今日）。
+     * <br>Given: Repository 回空；When: findByDate(null)；Then: 空列表（日期預設今日）。
      */
     @Test
     void JOB_API_005_findByDate_null_returnsEmptyList() {

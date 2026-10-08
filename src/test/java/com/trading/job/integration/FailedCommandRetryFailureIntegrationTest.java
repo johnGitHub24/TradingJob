@@ -25,9 +25,9 @@ import static org.mockito.Mockito.doThrow;
 
 /**
  * 【職責】JOB-C 失敗路徑整合：Mock {@link OrderReplayPort} 驗證退避與 DEAD。
- * 【技巧】獨立類別 {@code @MockBean} Port，避免破壞成功重放整合（進程內 Adapter）。
- * 【概念】暫態例外要留下 PENDING＋延後 nextRetryAt；打滿 maxAttempts 才結案 DEAD。
- * 【技巧驗證】attempts=0 失敗仍 PENDING；attempts 已達上限前一次再失敗 → DEAD。
+ * <p>【技巧】獨立類別 {@code @MockBean} Port，避免破壞成功重放整合（進程內 Adapter）。
+ * <p>【概念】暫態例外要留下 PENDING＋延後 nextRetryAt；打滿 maxAttempts 才結案 DEAD。
+ * <p>【技巧驗證】attempts=0 失敗仍 PENDING；attempts 已達上限前一次再失敗 → DEAD。
  */
 @Tag("integration")
 @SpringBootTest
@@ -73,7 +73,7 @@ class FailedCommandRetryFailureIntegrationTest {
 
     /**
      * CASE-JOB-RETRY-002：暫態失敗維持 PENDING 並排程下次重試。
-     * Given: 到期 PENDING 且 Port 拋 RuntimeException；When: retry；Then: 仍 PENDING、attempts+1、failureReason 記錄、不建單。
+     * <br>Given: 到期 PENDING 且 Port 拋 RuntimeException；When: retry；Then: 仍 PENDING、attempts+1、failureReason 記錄、不建單。
      */
     @Test
     void JOB_RETRY_002_BACKOFF_transientFailure_staysPendingAndReschedules() {
@@ -93,7 +93,7 @@ class FailedCommandRetryFailureIntegrationTest {
 
     /**
      * CASE-JOB-RETRY-003：達 maxAttempts 轉 DEAD。
-     * Given: attempts 已為 2 且重放再失敗；When: retry；Then: status=DEAD、attempts=3。
+     * <br>Given: attempts 已為 2 且重放再失敗；When: retry；Then: status=DEAD、attempts=3。
      */
     @Test
     void JOB_RETRY_003_DEAD_exceedsMaxAttempts_movesToDead() {

@@ -16,9 +16,9 @@ import java.nio.charset.StandardCharsets;
 
 /**
  * 【職責】JOB-C 生產環境 Adapter：透過 Engine REST 重放下單。
- * 【技巧】Spring {@link RestClient}；{@code @Profile("!test")} 與測試實作互斥。
- * 【概念】HTTP 細節（狀態碼、Idempotency-Key）留在邊界適配器，Service 只看到 Port 契約。
- * 【邊界】不實作重試／退避（由 {@link com.trading.job.application.FailedCommandService} 負責）。
+ * <p>【技巧】Spring {@link RestClient}；{@code @Profile("!test")} 與測試實作互斥。
+ * <p>【概念】HTTP 細節（狀態碼、Idempotency-Key）留在邊界適配器，Service 只看到 Port 契約。
+ * <p>【邊界】不實作重試／退避（由 {@link com.trading.job.application.FailedCommandService} 負責）。
  */
 @Component
 @Profile("!test")
@@ -36,8 +36,8 @@ public class EngineOrderReplayClient implements OrderReplayPort {
 
     /**
      * 【職責】呼叫 Engine {@code POST /api/v1/orders}；HTTP 422 轉為 {@link RiskRejectedException}。
-     * 【技巧】{@code onStatus} 依狀態碼分支；可選 {@code Idempotency-Key} header。
-     * 【概念】422＝風控終態（不要再試）；其他 4xx／5xx＝暫態或基礎設施錯誤，讓上層退避。
+     * <p>【技巧】{@code onStatus} 依狀態碼分支；可選 {@code Idempotency-Key} header。
+     * <p>【概念】422＝風控終態（不要再試）；其他 4xx／5xx＝暫態或基礎設施錯誤，讓上層退避。
      */
     @Override
     public void placeOrder(CreateOrderRequest request, String clientOrderId) {

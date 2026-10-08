@@ -23,9 +23,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * 【職責】JOB-A 整合測試：真實 DB 驗證逾時取消、近期略過與終態不取消。
- * 【技巧】{@code @SpringBootTest} + JdbcTemplate 回寫舊 {@code created_at} 模擬逾時。
- * 【概念】單元測試 Mock 查詢結果；整合測試證明「cutoff 與狀態過濾」在 SQL／JPA 真的生效。
- * 【技巧驗證】FILLED 過期仍不取消；近期 NEW 不取消。
+ * <p>【技巧】{@code @SpringBootTest} + JdbcTemplate 回寫舊 {@code created_at} 模擬逾時。
+ * <p>【概念】單元測試 Mock 查詢結果；整合測試證明「cutoff 與狀態過濾」在 SQL／JPA 真的生效。
+ * <p>【技巧驗證】FILLED 過期仍不取消；近期 NEW 不取消。
  */
 @Tag("integration")
 @SpringBootTest
@@ -71,7 +71,7 @@ class StaleOrderTimeoutJobIntegrationTest {
 
     /**
      * CASE-JOB-STALE-001：逾時 NEW 訂單取消並寫 CANCELLED 事件。
-     * Given: NEW 且 created_at 過舊；When: cancelStaleOrders；Then: CANCELLED + 事件存在。
+     * <br>Given: NEW 且 created_at 過舊；When: cancelStaleOrders；Then: CANCELLED + 事件存在。
      */
     @Test
     void JOB_STALE_001_CANCEL_agedNewOrderIsCancelledWithEvent() {
@@ -89,7 +89,7 @@ class StaleOrderTimeoutJobIntegrationTest {
 
     /**
      * CASE-JOB-STALE-002：近期訂單不取消。
-     * Given: 剛建立的 NEW；When: cancel；Then: 仍 NEW、cancelled=0。
+     * <br>Given: 剛建立的 NEW；When: cancel；Then: 仍 NEW、cancelled=0。
      */
     @Test
     void JOB_STALE_002_SKIP_RECENT_recentOrderNotCancelled() {
@@ -104,7 +104,7 @@ class StaleOrderTimeoutJobIntegrationTest {
 
     /**
      * CASE-JOB-STALE-003：終態 FILLED 即使過期也不取消。
-     * Given: FILLED 且 created_at 過舊；When: cancel；Then: 仍 FILLED。
+     * <br>Given: FILLED 且 created_at 過舊；When: cancel；Then: 仍 FILLED。
      */
     @Test
     void JOB_STALE_003_SKIP_TERMINAL_filledOrderNeverCancelled() {
@@ -120,7 +120,7 @@ class StaleOrderTimeoutJobIntegrationTest {
 
     /**
      * CASE-JOB-STALE-004：查詢僅掃描可取消狀態。
-     * Given: 過期 NEW／PARTIALLY_FILLED／FILLED／REJECTED／CANCELLED；When: cancel；Then: 只取消前兩種。
+     * <br>Given: 過期 NEW／PARTIALLY_FILLED／FILLED／REJECTED／CANCELLED；When: cancel；Then: 只取消前兩種。
      */
     @Test
     void JOB_STALE_004_onlyScansCancellableStatuses() {
@@ -152,7 +152,7 @@ class StaleOrderTimeoutJobIntegrationTest {
 
     /**
      * CASE-JOB-EVENT-001：寫入一筆訂單事件並帶齊可選欄位。
-     * Given: 呼叫 log(42, CANCELLED, R001, …)；When: 查事件表；Then: 欄位對齊並持久化一列。
+     * <br>Given: 呼叫 log(42, CANCELLED, R001, …)；When: 查事件表；Then: 欄位對齊並持久化一列。
      */
     @Test
     void JOB_EVENT_001_log_persistsEntityWithFields() {

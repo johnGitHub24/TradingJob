@@ -21,9 +21,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * 【職責】JOB-C 整合測試：真實 DB + 進程內重放，驗證到期重試與未到期略過。
- * 【技巧】test profile 的 {@code InProcessOrderReplayClient}；依 {@code nextRetryAt} 準備資料。
- * 【概念】不需真實 Engine HTTP，仍能驗證「到期→SUCCEEDED＋建單／未到期→略過」。
- * 【技巧驗證】未來 nextRetryAt 不建單、狀態仍 PENDING。
+ * <p>【技巧】test profile 的 {@code InProcessOrderReplayClient}；依 {@code nextRetryAt} 準備資料。
+ * <p>【概念】不需真實 Engine HTTP，仍能驗證「到期→SUCCEEDED＋建單／未到期→略過」。
+ * <p>【技巧驗證】未來 nextRetryAt 不建單、狀態仍 PENDING。
  */
 @Tag("integration")
 @SpringBootTest
@@ -66,7 +66,7 @@ class FailedCommandRetryJobIntegrationTest {
 
     /**
      * CASE-JOB-RETRY-001：到期指令重放成功並建立訂單。
-     * Given: PENDING 且 nextRetryAt 已過；When: retryFailedCommands；Then: SUCCEEDED + orders 有對應 clientOrderId。
+     * <br>Given: PENDING 且 nextRetryAt 已過；When: retryFailedCommands；Then: SUCCEEDED + orders 有對應 clientOrderId。
      */
     @Test
     void JOB_RETRY_001_SUCCESS_dueCommandIsReplayedAndOrderCreated() {
@@ -82,7 +82,7 @@ class FailedCommandRetryJobIntegrationTest {
 
     /**
      * CASE-JOB-RETRY-004：未到期指令略過。
-     * Given: PENDING 且 nextRetryAt 在未來；When: retry；Then: 仍 PENDING、不建單。
+     * <br>Given: PENDING 且 nextRetryAt 在未來；When: retry；Then: 仍 PENDING、不建單。
      */
     @Test
     void JOB_RETRY_004_SKIP_FUTURE_notDueCommandIsSkipped() {

@@ -13,9 +13,9 @@ import java.time.OffsetDateTime;
 
 /**
  * 【職責】失敗下單指令 DLQ 實體（{@code failed_commands}）。
- * 【技巧】JPA entity；{@code attempts}/{@code nextRetryAt}/{@code status} 支撐重試狀態機。
- * 【概念】像資料庫裡的小型死信佇列：PENDING 待重試，SUCCEEDED／DEAD 終態後由 JOB-D 清理。
- * 【邊界】getter／setter 併入類別說明。
+ * <p>【技巧】JPA entity；{@code attempts}/{@code nextRetryAt}/{@code status} 支撐重試狀態機。
+ * <p>【概念】像資料庫裡的小型死信佇列：PENDING 待重試，SUCCEEDED／DEAD 終態後由 JOB-D 清理。
+ * <p>【邊界】getter／setter 併入類別說明。
  */
 @Getter
 @Setter

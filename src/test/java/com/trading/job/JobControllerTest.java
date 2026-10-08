@@ -21,9 +21,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 /**
  * 【職責】{@link JobController} WebMvc 單元測試：手動 Job API 與查詢端點的 HTTP 契約。
- * 【技巧】{@code @WebMvcTest} + {@code @MockBean}；套件不放 {@code /api/}，讓配對掃描視為單元層。
- * 【概念】切片測試只起 Web 層；整合層 {@code JobApiIntegrationTest} 再用真實 Service＋H2 對同一 Case ID。
- * 【技巧驗證】JOB-A~D Happy；無效 status 查詢 400。
+ * <p>【技巧】{@code @WebMvcTest} + {@code @MockBean}；套件不放 {@code /api/}，讓配對掃描視為單元層。
+ * <p>【概念】切片測試只起 Web 層；整合層 {@code JobApiIntegrationTest} 再用真實 Service＋H2 對同一 Case ID。
+ * <p>【技巧驗證】JOB-A~D Happy；無效 status 查詢 400。
  */
 @WebMvcTest(JobController.class)
 class JobControllerTest {
@@ -45,7 +45,7 @@ class JobControllerTest {
 
     /**
      * CASE-JOB-API-001：JOB-A 手動執行回傳影響筆數。
-     * Given: Service 回傳取消 3 筆；When: POST /jobs/stale-order-cancellation；Then: 200 + job=JOB-A + affected=3。
+     * <br>Given: Service 回傳取消 3 筆；When: POST /jobs/stale-order-cancellation；Then: 200 + job=JOB-A + affected=3。
      */
     @Test
     void JOB_API_001_runStaleOrderCancellation_returnsAffectedCount() throws Exception {
@@ -59,7 +59,7 @@ class JobControllerTest {
 
     /**
      * CASE-JOB-API-002：JOB-B 手動執行回傳寫入筆數。
-     * Given: Service 回傳寫入 2 筆；When: POST /jobs/pnl-snapshot；Then: 200 + job=JOB-B + affected=2。
+     * <br>Given: Service 回傳寫入 2 筆；When: POST /jobs/pnl-snapshot；Then: 200 + job=JOB-B + affected=2。
      */
     @Test
     void JOB_API_002_runPnlSnapshot_returnsAffectedCount() throws Exception {
@@ -73,7 +73,7 @@ class JobControllerTest {
 
     /**
      * CASE-JOB-API-003：JOB-C 手動執行回傳成功重放筆數。
-     * Given: Service 回傳成功 1 筆；When: POST /jobs/failed-command-retry；Then: 200 + job=JOB-C + affected=1。
+     * <br>Given: Service 回傳成功 1 筆；When: POST /jobs/failed-command-retry；Then: 200 + job=JOB-C + affected=1。
      */
     @Test
     void JOB_API_003_runFailedCommandRetry_returnsAffectedCount() throws Exception {
@@ -87,7 +87,7 @@ class JobControllerTest {
 
     /**
      * CASE-JOB-API-004：JOB-D 手動執行彙總刪除筆數與 detail。
-     * Given: CleanupResult(5,2)；When: POST /jobs/cleanup；Then: affected=7 且 detail 含 events/failedCommands。
+     * <br>Given: CleanupResult(5,2)；When: POST /jobs/cleanup；Then: affected=7 且 detail 含 events/failedCommands。
      */
     @Test
     void JOB_API_004_runCleanup_returnsTotalAndDetail() throws Exception {
@@ -103,7 +103,7 @@ class JobControllerTest {
 
     /**
      * CASE-JOB-API-005：PnL 快照列表可回空陣列。
-     * Given: Service 回空；When: GET /pnl-snapshots；Then: 200 + JSON 陣列。
+     * <br>Given: Service 回空；When: GET /pnl-snapshots；Then: 200 + JSON 陣列。
      */
     @Test
     void JOB_API_005_listPnlSnapshots_returnsEmptyList() throws Exception {
@@ -116,7 +116,7 @@ class JobControllerTest {
 
     /**
      * CASE-JOB-API-006：失敗指令列表可回空陣列。
-     * Given: Service 回空；When: GET /failed-commands；Then: 200 + JSON 陣列。
+     * <br>Given: Service 回空；When: GET /failed-commands；Then: 200 + JSON 陣列。
      */
     @Test
     void JOB_API_006_listFailedCommands_returnsEmptyList() throws Exception {
@@ -129,7 +129,7 @@ class JobControllerTest {
 
     /**
      * CASE-JOB-API-007：無效失敗指令狀態回 400。
-     * Given: status 非整數列舉；When: GET /failed-commands?status=NOT_A_STATUS；Then: 400。
+     * <br>Given: status 非整數列舉；When: GET /failed-commands?status=NOT_A_STATUS；Then: 400。
      */
     @Test
     void JOB_API_007_listFailedCommands_invalidStatus_returnsBadRequest() throws Exception {

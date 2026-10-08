@@ -15,9 +15,9 @@ import java.util.List;
 
 /**
  * 【職責】JOB-C 商業邏輯：撈取到期 PENDING 指令，經 {@link OrderReplayPort} 重放；處理成功／風控終態／退避／DEAD。
- * 【技巧】Port／Adapter：業務只依賴 {@link OrderReplayPort}；生產走 REST、測試走進程內實作。
- * 【概念】風控拒絕是「業務終態」不是「再試一次」；暫態失敗才用 attempts × backoff 延後 nextRetryAt。
- * 【邊界】不負責 cron；不負責 Engine HTTP 細節（由 client 實作）。
+ * <p>【技巧】Port／Adapter：業務只依賴 {@link OrderReplayPort}；生產走 REST、測試走進程內實作。
+ * <p>【概念】風控拒絕是「業務終態」不是「再試一次」；暫態失敗才用 attempts × backoff 延後 nextRetryAt。
+ * <p>【邊界】不負責 cron；不負責 Engine HTTP 細節（由 client 實作）。
  */
 @Service
 @Slf4j
@@ -37,9 +37,9 @@ public class FailedCommandService {
 
     /**
      * 【職責】批次重試到期的 PENDING 失敗指令。
-     * 【技巧】依狀態與 {@code nextRetryAt ≤ now} 分頁撈取；區分 {@link RiskRejectedException} 與一般 Exception。
-     * 【概念】風控拒絕標 SUCCEEDED（結案、不再重試）但回傳的 succeeded 計數不含它——「真正重放成功」與「終態結案」分開。
-     *         超過 maxAttempts 標 DEAD，避免無限重試打爆下游。
+     * <p>【技巧】依狀態與 {@code nextRetryAt ≤ now} 分頁撈取；區分 {@link RiskRejectedException} 與一般 Exception。
+     * <p>【概念】風控拒絕標 SUCCEEDED（結案、不再重試）但回傳的 succeeded 計數不含它——「真正重放成功」與「終態結案」分開。
+     * <br>超過 maxAttempts 標 DEAD，避免無限重試打爆下游。
      *
      * @return 成功重放（不含風控終態結案）筆數
      */
@@ -83,8 +83,8 @@ public class FailedCommandService {
 
     /**
      * 【職責】查詢失敗指令（供 API 列表）；筆數上限取 batchSize 與 100 的較大值。
-     * 【技巧】{@code readOnly} 交易；{@code status == null} 時用 {@code findAll(PageRequest)}。
-     * 【概念】列表一定要有上限，避免把整張 DLQ 一次吐給前端。
+     * <p>【技巧】{@code readOnly} 交易；{@code status == null} 時用 {@code findAll(PageRequest)}。
+     * <p>【概念】列表一定要有上限，避免把整張 DLQ 一次吐給前端。
      *
      * @param status 狀態過濾；{@code null} 表示不限狀態
      * @return 失敗指令實體列表

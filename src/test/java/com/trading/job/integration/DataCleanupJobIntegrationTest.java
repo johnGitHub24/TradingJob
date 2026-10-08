@@ -23,9 +23,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * 【職責】JOB-D 整合測試：真實 DB 驗證過期事件與終態失敗指令清理邊界。
- * 【技巧】JdbcTemplate 把 {@code created_at}/{@code updated_at} 調舊以超過保留天數。
- * 【概念】證明 PENDING 即使「看起來很舊」也不會被刪；終態才清。
- * 【技巧驗證】舊事件刪、新事件留；DEAD／SUCCEEDED 刪、PENDING 留。
+ * <p>【技巧】JdbcTemplate 把 {@code created_at}/{@code updated_at} 調舊以超過保留天數。
+ * <p>【概念】證明 PENDING 即使「看起來很舊」也不會被刪；終態才清。
+ * <p>【技巧驗證】舊事件刪、新事件留；DEAD／SUCCEEDED 刪、PENDING 留。
  */
 @Tag("integration")
 @SpringBootTest
@@ -70,7 +70,7 @@ class DataCleanupJobIntegrationTest {
 
     /**
      * CASE-JOB-CLEAN-002：僅清除終態失敗指令（SUCCEEDED／DEAD）。
-     * Given: 過期 DEAD 與過期 PENDING；When: cleanup；Then: 只刪 DEAD、PENDING 仍在。
+     * <br>Given: 過期 DEAD 與過期 PENDING；When: cleanup；Then: 只刪 DEAD、PENDING 仍在。
      */
     @Test
     void JOB_CLEAN_002_onlyPurgesTerminalFailedCommands() {
@@ -88,7 +88,7 @@ class DataCleanupJobIntegrationTest {
 
     /**
      * CASE-JOB-CLEAN-001：刪除過期事件、保留近期事件。
-     * Given: 一筆 31 天前事件 + 一筆近期；When: cleanup；Then: 僅刪舊事件。
+     * <br>Given: 一筆 31 天前事件 + 一筆近期；When: cleanup；Then: 僅刪舊事件。
      */
     @Test
     void JOB_CLEAN_001_EVENTS_deletesExpiredEventsKeepsRecent() {
@@ -106,7 +106,7 @@ class DataCleanupJobIntegrationTest {
 
     /**
      * CASE-JOB-CLEAN-003：清除過期終態失敗指令、保留 PENDING。
-     * Given: DEAD／SUCCEEDED／PENDING 皆過期；When: cleanup；Then: 刪 2 筆終態、PENDING 仍在。
+     * <br>Given: DEAD／SUCCEEDED／PENDING 皆過期；When: cleanup；Then: 刪 2 筆終態、PENDING 仍在。
      */
     @Test
     void JOB_CLEAN_003_FAILED_COMMANDS_purgesTerminalOldKeepsPending() {

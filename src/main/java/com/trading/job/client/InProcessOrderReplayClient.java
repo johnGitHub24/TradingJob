@@ -11,9 +11,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 【職責】測試環境 Adapter：在本地 DB 建立訂單，模擬 Engine 重放成功。
- * 【技巧】{@code @Profile("test")} 實作同一 {@link OrderReplayPort}，整合測試不必起真實 Engine。
- * 【概念】用「寫入 NEW 訂單」代替 HTTP 成功回應，讓 JOB-C 狀態機仍可端到端驗證。
- * 【邊界】不模擬風控 422；需要風控情境時在單元測試 Mock Port。
+ * <p>【技巧】{@code @Profile("test")} 實作同一 {@link OrderReplayPort}，整合測試不必起真實 Engine。
+ * <p>【概念】用「寫入 NEW 訂單」代替 HTTP 成功回應，讓 JOB-C 狀態機仍可端到端驗證。
+ * <p>【邊界】不模擬風控 422；需要風控情境時在單元測試 Mock Port。
  */
 @Component
 @Profile("test")
@@ -27,8 +27,8 @@ public class InProcessOrderReplayClient implements OrderReplayPort {
 
     /**
      * 【職責】在本地 {@code orders} 表寫入 NEW 訂單，模擬 Engine 重放成功。
-     * 【技巧】{@code @Transactional} + {@link OrderRepository#save}。
-     * 【概念】與生產路徑共用 Port 方法簽名，Service 測試／整合測試無需改業務碼。
+     * <p>【技巧】{@code @Transactional} + {@link OrderRepository#save}。
+     * <p>【概念】與生產路徑共用 Port 方法簽名，Service 測試／整合測試無需改業務碼。
      */
     @Override
     @Transactional

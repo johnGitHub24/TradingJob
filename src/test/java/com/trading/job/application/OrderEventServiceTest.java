@@ -15,9 +15,9 @@ import static org.mockito.Mockito.verify;
 
 /**
  * 【職責】{@link OrderEventService} 單元測試：公開 {@code log} 組裝並寫入事件。
- * 【技巧】Mock Repository；Captor 驗證欄位。
- * 【概念】審計只追加：Service 負責欄位組裝，不在這裡做查詢或清理。
- * 【技巧驗證】orderId／event／ruleCode／rejectReason／payload 原樣落地。
+ * <p>【技巧】Mock Repository；Captor 驗證欄位。
+ * <p>【概念】審計只追加：Service 負責欄位組裝，不在這裡做查詢或清理。
+ * <p>【技巧驗證】orderId／event／ruleCode／rejectReason／payload 原樣落地。
  */
 @ExtendWith(MockitoExtension.class)
 class OrderEventServiceTest {
@@ -30,7 +30,7 @@ class OrderEventServiceTest {
 
     /**
      * CASE-JOB-EVENT-001：寫入一筆訂單事件並帶齊可選欄位。
-     * Given: orderId=9、CANCELLED、規則與 payload；When: log；Then: save 的 entity 欄位對齊。
+     * <br>Given: orderId=9、CANCELLED、規則與 payload；When: log；Then: save 的 entity 欄位對齊。
      */
     @Test
     void JOB_EVENT_001_log_persistsEntityWithFields() {

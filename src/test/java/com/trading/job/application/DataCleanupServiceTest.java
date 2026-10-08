@@ -20,9 +20,9 @@ import static org.mockito.Mockito.when;
 
 /**
  * 【職責】{@link DataCleanupService} 單元測試：覆蓋 JOB-D 刪除筆數回傳與終態過濾邊界。
- * 【技巧】Mock 兩個 Repository 的 delete 回傳值；Captor 驗證狀態集合。
- * 【概念】清理政策「只刪終態」必須在呼叫參數上可觀測，避免誤刪 PENDING。
- * 【技巧驗證】CleanupResult 分項；statuses 僅 SUCCEEDED／DEAD。
+ * <p>【技巧】Mock 兩個 Repository 的 delete 回傳值；Captor 驗證狀態集合。
+ * <p>【概念】清理政策「只刪終態」必須在呼叫參數上可觀測，避免誤刪 PENDING。
+ * <p>【技巧驗證】CleanupResult 分項；statuses 僅 SUCCEEDED／DEAD。
  */
 @ExtendWith(MockitoExtension.class)
 class DataCleanupServiceTest {
@@ -44,7 +44,7 @@ class DataCleanupServiceTest {
 
     /**
      * CASE-JOB-CLEAN-001：清理回傳事件與失敗指令刪除筆數。
-     * Given: Repository 分別回 7、3；When: cleanup；Then: CleanupResult(7,3)。
+     * <br>Given: Repository 分別回 7、3；When: cleanup；Then: CleanupResult(7,3)。
      */
     @Test
     void JOB_CLEAN_001_EVENTS_deletesExpiredEventsAndCommands() {
@@ -59,7 +59,7 @@ class DataCleanupServiceTest {
 
     /**
      * CASE-JOB-CLEAN-002：僅清除終態失敗指令（SUCCEEDED／DEAD）。
-     * Given: 任意 cleanup；When: 呼叫刪除；Then: 傳入狀態集合僅含 SUCCEEDED、DEAD。
+     * <br>Given: 任意 cleanup；When: 呼叫刪除；Then: 傳入狀態集合僅含 SUCCEEDED、DEAD。
      */
     @Test
     void JOB_CLEAN_002_onlyPurgesTerminalFailedCommands() {
@@ -76,7 +76,7 @@ class DataCleanupServiceTest {
 
     /**
      * CASE-JOB-CLEAN-003：清除過期終態失敗指令、保留 PENDING。
-     * Given: Repository 回報刪 2 筆失敗指令；When: cleanup；Then: deletedFailedCommands=2 且傳入狀態不含 PENDING。
+     * <br>Given: Repository 回報刪 2 筆失敗指令；When: cleanup；Then: deletedFailedCommands=2 且傳入狀態不含 PENDING。
      */
     @Test
     void JOB_CLEAN_003_FAILED_COMMANDS_purgesTerminalKeepsPendingOutOfFilter() {

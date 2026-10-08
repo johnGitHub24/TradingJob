@@ -18,9 +18,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * 【職責】JOB-B 整合測試：真實 DB 驗證快照寫入、空持倉與同日冪等。
- * 【技巧】{@code @SpringBootTest}；連續兩次 {@code captureSnapshot} 驗證不重複。
- * 【概念】冪等在真實 persistence 下仍成立，不只是 Mock 回傳空列表。
- * 【技巧驗證】兩標的寫兩列；重跑同日 written=0。
+ * <p>【技巧】{@code @SpringBootTest}；連續兩次 {@code captureSnapshot} 驗證不重複。
+ * <p>【概念】冪等在真實 persistence 下仍成立，不只是 Mock 回傳空列表。
+ * <p>【技巧驗證】兩標的寫兩列；重跑同日 written=0。
  */
 @Tag("integration")
 @SpringBootTest
@@ -54,7 +54,7 @@ class PnlSnapshotJobIntegrationTest {
 
     /**
      * CASE-JOB-PNL-001：每個持倉寫一列快照。
-     * Given: 兩筆持倉；When: captureSnapshot；Then: written=2、今日快照 2 筆。
+     * <br>Given: 兩筆持倉；When: captureSnapshot；Then: written=2、今日快照 2 筆。
      */
     @Test
     void JOB_PNL_001_SNAPSHOT_writesOneRowPerPosition() {
@@ -69,7 +69,7 @@ class PnlSnapshotJobIntegrationTest {
 
     /**
      * CASE-JOB-PNL-002：無持倉不寫入。
-     * Given: 空持倉表；When: captureSnapshot；Then: 0 且表仍空。
+     * <br>Given: 空持倉表；When: captureSnapshot；Then: 0 且表仍空。
      */
     @Test
     void JOB_PNL_002_EMPTY_noPositions_writesNothing() {
@@ -81,7 +81,7 @@ class PnlSnapshotJobIntegrationTest {
 
     /**
      * CASE-JOB-PNL-003：同日重跑不重複寫入。
-     * Given: 一筆持倉；When: 連續兩次 captureSnapshot；Then: 第一次 1、第二次 0、表僅 1 列。
+     * <br>Given: 一筆持倉；When: 連續兩次 captureSnapshot；Then: 第一次 1、第二次 0、表僅 1 列。
      */
     @Test
     void JOB_PNL_003_IDEMPOTENT_rerunSameDayDoesNotDuplicate() {

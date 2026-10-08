@@ -10,9 +10,9 @@ import java.time.OffsetDateTime;
 
 /**
  * 【職責】持倉實體（與 Engine 共用 {@code positions} 表）。
- * 【技巧】JPA entity；JOB-B 唯讀後複製到快照表。
- * 【概念】持倉由 Engine 維護；本服務只「拍照」，不在 Job 路徑改 quantity／PnL。
- * 【邊界】getter／setter 併入類別說明。
+ * <p>【技巧】JPA entity；JOB-B 唯讀後複製到快照表。
+ * <p>【概念】持倉由 Engine 維護；本服務只「拍照」，不在 Job 路徑改 quantity／PnL。
+ * <p>【邊界】getter／setter 併入類別說明。
  */
 @Getter
 @Setter
