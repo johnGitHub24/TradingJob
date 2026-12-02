@@ -2,12 +2,16 @@ server:
   port: ${SERVER_PORT:8083}
 
 spring:
+  # 機密＝.env（EOS security.md §機密與 .env SOP）；單模組，bootRun 工作目錄＝專案根，雙層寫法與多模組一致
+  config:
+    import: optional:file:./.env[.properties],optional:file:../.env[.properties]
   application:
     name: trading-job
   datasource:
     url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/trading}
     username: ${SPRING_DATASOURCE_USERNAME:trading}
-    password: ${SPRING_DATASOURCE_PASSWORD:trading}
+    # A 級機密：Postgres 密碼來自 .env 的 POSTGRES_PASSWORD（無預設；缺值＝啟動失敗）
+    password: ${POSTGRES_PASSWORD}
     driver-class-name: org.postgresql.Driver
   jpa:
     hibernate:

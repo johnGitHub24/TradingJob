@@ -10,6 +10,7 @@
 - Framework: Spring Boot 3.2 · Java 21 · `@Scheduled` + `ThreadPoolTaskScheduler`
 - DB: PostgreSQL（預設）· H2（`test` / `dev`）
 - 驗證入口：`.\scripts\check.ps1`（載入 JDK 21 後 `gradlew check`＝unit + integration）
+- **機密＝`.env`（`env.example`／`scripts/init-env.ps1`）：** `bootRun` 依賴 `initEnv` 自動產生；預設（PostgreSQL）profile 的密碼走 `POSTGRES_PASSWORD`（yml 無預設）；`dev`（H2）不需要；測試以 Gradle `environment` 注入 D 級假值。舊 yml 曾入庫的預設 DB 密碼視同外洩，勿用於非本機環境
 - 本機 Demo：IntelliJ／終端 **Gradle `bootRun`**（**勿**對 `*Application` 綠箭頭；Windows 易 0xC0000005）→ http://localhost:8084
 
 ## 本專案專屬

@@ -90,3 +90,27 @@ bootJar {
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
 }
+
+// ─────────────────────────────────────────────────────────────
+// 機密＝.env（EOS knowledge/security.md §機密與 .env SOP）
+// 【職責】 bootRun 前確保 .env 存在（無則由 env.example 產生隨機機密；已有只補缺 key）；
+//         test／integrationTest 以 D 級假值注入環境變數，check 不需要 .env。
+// 【技巧】 用 Exec 任務型別而非 project.exec{}（Gradle 8.11+ 已 deprecate）；非 Windows 略過。
+// 【概念】 OS 環境變數優先於 .env，因此測試注入值不受開發者本機 .env 影響。
+// ─────────────────────────────────────────────────────────────
+tasks.register('initEnv', Exec) {
+    group = 'application'
+    description = 'Create .env from env.example if missing (random secrets; never overwrites)'
+    def script = rootProject.file('scripts/init-env.ps1')
+    onlyIf { script.exists() && org.gradle.internal.os.OperatingSystem.current().isWindows() }
+    workingDir = rootProject.projectDir
+    commandLine 'powershell', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', script.absolutePath
+}
+
+tasks.named('bootRun') { dependsOn 'initEnv' }
+
+// D 級測試假值（test- 開頭）；測試實際用 H2（application-test.properties），此值僅避免佔位符解析失敗。
+def testEnv = [
+        POSTGRES_PASSWORD: 'test-only-postgres-password-0123456789',
+]
+tasks.withType(Test).configureEach { environment testEnv }
