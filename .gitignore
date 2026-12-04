@@ -33,3 +33,5 @@ Thumbs.db
 
 # eos-minimal onboard
 .env
+# 測試報告：check 每次重產，不進版控（EOS 統一規則）
+**/static/docs/reports/
