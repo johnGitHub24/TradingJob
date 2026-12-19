@@ -1,7 +1,7 @@
 package com.trading.job.client;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.trading.job.application.OrderReplayPort;
 import com.trading.job.application.RiskRejectedException;
 import com.trading.job.config.EngineClientProperties;

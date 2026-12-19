@@ -13,7 +13,7 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.ActiveProfiles;
 
 import java.math.BigDecimal;
@@ -25,7 +25,7 @@ import static org.mockito.Mockito.doThrow;
 
 /**
  * 【職責】JOB-C 失敗路徑整合：Mock {@link OrderReplayPort} 驗證退避與 DEAD。
- * <p>【技巧】獨立類別 {@code @MockBean} Port，避免破壞成功重放整合（進程內 Adapter）。
+ * <p>【技巧】獨立類別 {@code @MockitoBean} Port，避免破壞成功重放整合（進程內 Adapter）。
  * <p>【概念】暫態例外要留下 PENDING＋延後 nextRetryAt；打滿 maxAttempts 才結案 DEAD。
  * <p>【技巧驗證】attempts=0 失敗仍 PENDING；attempts 已達上限前一次再失敗 → DEAD。
  */
@@ -34,7 +34,7 @@ import static org.mockito.Mockito.doThrow;
 @ActiveProfiles("test")
 class FailedCommandRetryFailureIntegrationTest {
 
-    @MockBean
+    @MockitoBean
     private OrderReplayPort orderReplayPort;
 
     @Autowired

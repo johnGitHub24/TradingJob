@@ -7,8 +7,8 @@ import com.trading.job.application.PnlSnapshotService;
 import com.trading.job.application.StaleOrderCancellationService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.List;
@@ -21,7 +21,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 /**
  * 【職責】{@link JobController} WebMvc 單元測試：手動 Job API 與查詢端點的 HTTP 契約。
- * <p>【技巧】{@code @WebMvcTest} + {@code @MockBean}；套件不放 {@code /api/}，讓配對掃描視為單元層。
+ * <p>【技巧】{@code @WebMvcTest} + {@code @MockitoBean}；套件不放 {@code /api/}，讓配對掃描視為單元層。
  * <p>【概念】切片測試只起 Web 層；整合層 {@code JobApiIntegrationTest} 再用真實 Service＋H2 對同一 Case ID。
  * <p>【技巧驗證】JOB-A~D Happy；無效 status 查詢 400。
  */
@@ -31,16 +31,16 @@ class JobControllerTest {
     @Autowired
     private MockMvc mockMvc;
 
-    @MockBean
+    @MockitoBean
     private StaleOrderCancellationService staleOrderCancellationService;
 
-    @MockBean
+    @MockitoBean
     private PnlSnapshotService pnlSnapshotService;
 
-    @MockBean
+    @MockitoBean
     private FailedCommandService failedCommandService;
 
-    @MockBean
+    @MockitoBean
     private DataCleanupService dataCleanupService;
 
     /**
