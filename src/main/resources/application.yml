@@ -41,6 +41,8 @@ trading:
       enabled: ${JOB_RETRY_ENABLED:true}
       max-attempts: 3
       backoff-seconds: 30
+      # 撿取租約（秒）：多節點同時跑 JOB-C 時，搶到的節點在租約內獨占該筆（CONC-001）
+      lease-seconds: 120
       batch-size: 100
       cron: ${JOB_RETRY_CRON:0 * * * * *}
     cleanup:

@@ -2,6 +2,7 @@ package com.trading.job.integration;
 
 import com.trading.job.application.FailedCommandService;
 import com.trading.job.application.OrderReplayPort;
+import com.trading.job.application.RiskRejectedException;
 import com.trading.job.domain.FailedCommandStatus;
 import com.trading.job.domain.OrderSide;
 import com.trading.job.infrastructure.entity.FailedCommandEntity;
@@ -24,7 +25,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doThrow;
 
 /**
- * 【職責】JOB-C 失敗路徑整合：Mock {@link OrderReplayPort} 驗證退避與 DEAD。
+ * 【職責】JOB-C 失敗路徑整合：Mock {@link OrderReplayPort} 驗證退避、DEAD 與風控終態（JOB-RETRY-002／003／004）。
  * <p>【技巧】獨立類別 {@code @MockitoBean} Port，避免破壞成功重放整合（進程內 Adapter）。
  * <p>【概念】暫態例外要留下 PENDING＋延後 nextRetryAt；打滿 maxAttempts 才結案 DEAD。
  * <p>【技巧驗證】attempts=0 失敗仍 PENDING；attempts 已達上限前一次再失敗 → DEAD。
@@ -107,5 +108,27 @@ class FailedCommandRetryFailureIntegrationTest {
         assertThat(updated.getAttempts()).isEqualTo(3);
         assertThat(updated.getStatus()).isEqualTo(FailedCommandStatus.DEAD);
         assertThat(orderRepository.findByClientOrderId("retry-dead-1")).isEmpty();
+    }
+
+    /**
+     * CASE-JOB-RETRY-004：風控拒絕視為終態，標記 SUCCEEDED 不再重試。
+     * <br>Given: 到期 PENDING 且 Port 拋 RiskRejectedException；When: retry；
+     * Then: SUCCEEDED、failureReason 含 errorCode、不計入 succeeded、不建單；再跑一次也不會再被撈出。
+     */
+    @Test
+    void JOB_RETRY_004_RISK_REJECT_terminalNoRetry() {
+        FailedCommandEntity entity = savePending("retry-risk-1", 0);
+        doThrow(new RiskRejectedException("RISK_POSITION_LIMIT", "R001", "limit"))
+                .when(orderReplayPort).placeOrder(any(), any());
+
+        int succeeded = failedCommandService.retryFailedCommands();
+        failedCommandService.retryFailedCommands();
+
+        FailedCommandEntity updated = failedCommandRepository.findById(entity.getId()).orElseThrow();
+        assertThat(succeeded).isZero();
+        assertThat(updated.getStatus()).isEqualTo(FailedCommandStatus.SUCCEEDED);
+        assertThat(updated.getAttempts()).isEqualTo(1);
+        assertThat(updated.getFailureReason()).contains("RISK_POSITION_LIMIT");
+        assertThat(orderRepository.findByClientOrderId("retry-risk-1")).isEmpty();
     }
 }

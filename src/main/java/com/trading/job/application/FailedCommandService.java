@@ -6,6 +6,7 @@ import com.trading.job.dto.CreateOrderRequest;
 import com.trading.job.infrastructure.entity.FailedCommandEntity;
 import com.trading.job.infrastructure.repository.FailedCommandRepository;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.ConcurrencyFailureException;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -37,13 +38,18 @@ public class FailedCommandService {
 
     /**
      * 【職責】批次重試到期的 PENDING 失敗指令。
-     * <p>【技巧】依狀態與 {@code nextRetryAt ≤ now} 分頁撈取；區分 {@link RiskRejectedException} 與一般 Exception。
-     * <p>【概念】風控拒絕標 SUCCEEDED（結案、不再重試）但回傳的 succeeded 計數不含它——「真正重放成功」與「終態結案」分開。
+     * <p>【技巧】依狀態與 {@code nextRetryAt ≤ now} 分頁撈取；每筆先 {@link #claim} 搶撿取權（條件式 UPDATE＋租約），
+     * 搶到才重放；區分 {@link RiskRejectedException}、{@link OrderAlreadyProcessedException} 與一般 Exception。
+     * <br>刻意<strong>不</strong>包外層 {@code @Transactional}：撿取（claim）與結果寫回各自短交易立即 commit，
+     * 其他節點才看得到「這筆有人在處理」；也避免下游 HTTP 呼叫期間長時間佔住 DB 交易。
+     * <p>【概念】多節點（或排程＋手動 API）同時跑 JOB-C 時，「先 SELECT 再處理」會讓同一筆被重放多次（CONC-001）；
+     * claim 只有一個節點會拿到 1。
+     * <br>風控拒絕標 SUCCEEDED（結案、不再重試）但回傳的 succeeded 計數不含它——「真正重放成功」與「終態結案」分開。
+     * <br>下游回 409（同一冪等鍵已下過單）＝已成功：標 SUCCEEDED 並計入 succeeded（IDEM-001）。
      * <br>超過 maxAttempts 標 DEAD，避免無限重試打爆下游。
      *
-     * @return 成功重放（不含風控終態結案）筆數
+     * @return 成功重放（含下游已處理；不含風控終態結案）筆數
      */
-    @Transactional
     public int retryFailedCommands() {
         JobProperties.Retry config = jobProperties.getRetry();
         OffsetDateTime now = OffsetDateTime.now();
@@ -53,11 +59,21 @@ public class FailedCommandService {
 
         int succeeded = 0;
         for (FailedCommandEntity entity : due) {
-            entity.setAttempts(entity.getAttempts() + 1);
+            // ----- 1) 搶撿取權：搶不到＝別的節點正在處理，略過且不寫回（避免覆寫對方結果） -----
+            if (!claim(entity, now, config)) {
+                log.debug("JOB-C command commandId={} claimed by another node, skip", entity.getCommandId());
+                continue;
+            }
+            // ----- 2) 重放並依例外類型決定終態 -----
             try {
                 orderReplayPort.placeOrder(toRequest(entity), entity.getClientOrderId());
                 entity.setStatus(FailedCommandStatus.SUCCEEDED);
                 entity.setFailureReason(null);
+                succeeded++;
+            } catch (OrderAlreadyProcessedException ex) {
+                // 冪等：下游已有這張單（先前那次其實成功、只是沒收到回應）→ 視為成功，不退避、不進 DEAD
+                entity.setStatus(FailedCommandStatus.SUCCEEDED);
+                entity.setFailureReason("Already processed: " + ex.getErrorCode());
                 succeeded++;
             } catch (RiskRejectedException ex) {
                 entity.setStatus(FailedCommandStatus.SUCCEEDED);
@@ -72,6 +88,7 @@ public class FailedCommandService {
                     entity.setNextRetryAt(now.plusSeconds(config.getBackoffSeconds() * entity.getAttempts()));
                 }
             }
+            // ----- 3) 寫回結果（獨立短交易；本節點持有租約，不會與其他節點互蓋） -----
             failedCommandRepository.save(entity);
         }
 
@@ -96,6 +113,31 @@ public class FailedCommandService {
             return failedCommandRepository.findAll(PageRequest.of(0, limit)).getContent();
         }
         return failedCommandRepository.findByStatus(status, PageRequest.of(0, limit));
+    }
+
+    /**
+     * 【職責】以條件式 UPDATE 搶一筆指令的撿取權；搶到時同步記憶體中的 attempts／nextRetryAt（CONC-001）。
+     * <p>【技巧】CAS 條件用「撈到當下的 attempts」當版本號；DB 端回傳 1 才算搶到。
+     * 鎖競爭被 DB 判為併發衝突（{@link ConcurrencyFailureException}）時，同樣視為「別人搶走」。
+     * <p>【概念】租約（leaseUntil＝now＋leaseSeconds）期間其他節點撈不到這筆；節點當機時租約到期自動重新可撿。
+     * attempts 在搶到時就 +1：即使重放途中當機，這次嘗試也算數，不會因反覆當機而永遠不進 DEAD。
+     */
+    private boolean claim(FailedCommandEntity entity, OffsetDateTime now, JobProperties.Retry config) {
+        int expectedAttempts = entity.getAttempts();
+        OffsetDateTime leaseUntil = now.plusSeconds(config.getLeaseSeconds());
+        int updated;
+        try {
+            updated = failedCommandRepository.claimForRetry(
+                    entity.getId(), expectedAttempts, now, leaseUntil, FailedCommandStatus.PENDING);
+        } catch (ConcurrencyFailureException ex) {
+            return false;
+        }
+        if (updated != 1) {
+            return false;
+        }
+        entity.setAttempts(expectedAttempts + 1);
+        entity.setNextRetryAt(leaseUntil);
+        return true;
     }
 
     private CreateOrderRequest toRequest(FailedCommandEntity entity) {

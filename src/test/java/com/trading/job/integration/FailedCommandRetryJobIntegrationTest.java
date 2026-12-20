@@ -81,11 +81,11 @@ class FailedCommandRetryJobIntegrationTest {
     }
 
     /**
-     * CASE-JOB-RETRY-004：未到期指令略過。
+     * CASE-JOB-RETRY-005：未到期指令略過。
      * <br>Given: PENDING 且 nextRetryAt 在未來；When: retry；Then: 仍 PENDING、不建單。
      */
     @Test
-    void JOB_RETRY_004_SKIP_FUTURE_notDueCommandIsSkipped() {
+    void JOB_RETRY_005_SKIP_FUTURE_notDueCommandIsSkipped() {
         FailedCommandEntity future = saveFailed("retry-future-1", OffsetDateTime.now().plusMinutes(10));
 
         int succeeded = failedCommandService.retryFailedCommands();

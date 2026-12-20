@@ -2,6 +2,7 @@ package com.trading.job.client;
 
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
+import com.trading.job.application.OrderAlreadyProcessedException;
 import com.trading.job.application.OrderReplayPort;
 import com.trading.job.application.RiskRejectedException;
 import com.trading.job.config.EngineClientProperties;
@@ -35,9 +36,11 @@ public class EngineOrderReplayClient implements OrderReplayPort {
     }
 
     /**
-     * 【職責】呼叫 Engine {@code POST /api/v1/orders}；HTTP 422 轉為 {@link RiskRejectedException}。
-     * <p>【技巧】{@code onStatus} 依狀態碼分支；可選 {@code Idempotency-Key} header。
-     * <p>【概念】422＝風控終態（不要再試）；其他 4xx／5xx＝暫態或基礎設施錯誤，讓上層退避。
+     * 【職責】呼叫 Engine {@code POST /api/v1/orders}；HTTP 422 轉為 {@link RiskRejectedException}，
+     * HTTP 409 轉為 {@link OrderAlreadyProcessedException}。
+     * <p>【技巧】{@code onStatus} 依狀態碼分支（先比對的先生效：422 → 409 → 其他錯誤）；可選 {@code Idempotency-Key} header。
+     * <p>【概念】422＝風控終態（不要再試）；409＝同一冪等鍵已下過單（不用再試，視為成功，IDEM-001）；
+     * 其他 4xx／5xx＝暫態或基礎設施錯誤，讓上層退避。
      */
     @Override
     public void placeOrder(CreateOrderRequest request, String clientOrderId) {
@@ -58,6 +61,18 @@ public class EngineOrderReplayClient implements OrderReplayPort {
                     String rule = body.has("ruleCode") ? body.get("ruleCode").asText() : null;
                     String detail = body.has("message") ? body.get("message").asText() : "Risk rejected";
                     throw new RiskRejectedException(code, rule, detail);
+                })
+                .onStatus(status -> status.value() == 409, (req, res) -> {
+                    String raw = new String(res.getBody().readAllBytes(), StandardCharsets.UTF_8);
+                    String code = "DUPLICATE_ORDER";
+                    String detail = "Order already processed";
+                    if (!raw.isBlank()) {
+                        JsonNode body = objectMapper.readTree(raw);
+                        code = body.has("errorCode") ? body.get("errorCode").asText() : code;
+                        detail = body.has("message") ? body.get("message").asText() : detail;
+                    }
+                    log.info("JOB-C replay clientOrderId={} already processed by Engine ({})", clientOrderId, code);
+                    throw new OrderAlreadyProcessedException(code, detail);
                 })
                 .onStatus(HttpStatusCode::isError, (req, res) -> {
                     throw new RuntimeException("Engine replay failed: HTTP " + res.getStatusCode().value());

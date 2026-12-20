@@ -45,6 +45,17 @@ See [docs/architecture.md](docs/architecture.md).
 
 回應：`JobRunResponse`（job 代碼、影響筆數、說明）。OpenAPI：啟動後 `/swagger-ui.html`（若已啟用）。
 
+### JOB-C 重放語意（對下游 Engine `POST /api/v1/orders`，帶 `Idempotency-Key`＝clientOrderId）
+
+| Engine 回應 | JOB-C 結果 | 計入 `failed-command-retry` 影響筆數 |
+|-------------|------------|----------------------------------------|
+| 2xx | `SUCCEEDED` | 是 |
+| **409**（同一冪等鍵已下過單，如 `DUPLICATE_ORDER`） | `SUCCEEDED`，`failureReason`＝`Already processed: <errorCode>`；不退避、不進 DEAD（IDEM-001） | 是 |
+| 422（風控拒絕） | `SUCCEEDED`（結案），`failureReason`＝`Risk rejected: <errorCode>` | 否 |
+| 其他 4xx／5xx／連線錯誤 | 仍 `PENDING`，`next_retry_at` 退避；達 `max-attempts` → `DEAD` | 否 |
+
+多節點（或排程＋手動 API）同時執行 JOB-C 時，每筆指令以條件式 UPDATE 搶撿取權（租約 `trading.job.retry.lease-seconds`，預設 120 秒），同一筆只會被一個節點重放（CONC-001）。
+
 ### Cron（預設，可用環境變數覆寫）
 
 | Job | Cron | 設定鍵 |

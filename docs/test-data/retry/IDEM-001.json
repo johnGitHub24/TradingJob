@@ -1,0 +1,21 @@
+{
+  "description": "IDEM-001：重放時 Engine 回 409 DUPLICATE_ORDER（該 clientOrderId 先前已下單成功）→ 視為成功：SUCCEEDED、不退避、不累積到 DEAD",
+  "command": {
+    "commandId": "cmd-idem-001",
+    "clientOrderId": "idem-001-coid",
+    "symbol": "ETHUSDT",
+    "side": "SELL",
+    "quantity": 1.25,
+    "price": 3200,
+    "attempts": 2,
+    "failureReason": "timeout after engine accepted order"
+  },
+  "engineResponse": {
+    "status": 409,
+    "body": {"errorCode": "DUPLICATE_ORDER", "message": "clientOrderId already exists"}
+  },
+  "expectedStatus": "SUCCEEDED",
+  "expectedAttempts": 3,
+  "expectedSucceededCount": 1,
+  "expectedFailureReasonContains": "DUPLICATE_ORDER"
+}

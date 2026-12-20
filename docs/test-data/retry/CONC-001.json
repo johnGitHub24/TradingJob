@@ -1,0 +1,19 @@
+{
+  "description": "CONC-001：同一筆到期失敗指令被 2 個排程節點（執行緒）同時撿到 → 只重放一次、只建一張單、終態 SUCCEEDED、attempts=1",
+  "threads": 2,
+  "rendezvousMillis": 1500,
+  "command": {
+    "commandId": "cmd-conc-001",
+    "clientOrderId": "conc-001-coid",
+    "symbol": "BTCUSDT",
+    "side": "BUY",
+    "quantity": 0.5,
+    "price": 65000,
+    "attempts": 0,
+    "failureReason": "simulated infra failure"
+  },
+  "expectedReplayCalls": 1,
+  "expectedOrders": 1,
+  "expectedStatus": "SUCCEEDED",
+  "expectedAttempts": 1
+}

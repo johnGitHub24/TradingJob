@@ -65,6 +65,7 @@ public class JobProperties {
      * 【職責】JOB-C 失敗重試：最大次數、退避秒數、批次與 cron。
      * <p>【技巧】YAML {@code trading.job.retry}。
      * <p>【概念】maxAttempts × backoffSeconds 決定暫態失敗的重試曲線；超過則 DEAD。
+     * <br>leaseSeconds＝撿取租約：節點搶到一筆後，這段時間內其他節點不會再撿；須大於一次重放（下游 HTTP）的最長耗時。
      */
     @Getter
     @Setter
@@ -72,6 +73,7 @@ public class JobProperties {
         private boolean enabled = true;
         private int maxAttempts = 3;
         private long backoffSeconds = 30;
+        private long leaseSeconds = 120;
         private int batchSize = 100;
         private String cron = "0 * * * * *";
     }
