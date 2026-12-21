@@ -51,6 +51,9 @@ trading:
       failed-command-retention-days: 7
       batch-size: 500
       cron: ${JOB_CLEANUP_CRON:0 30 0 * * *}
+    # JOB-A／B／D 多節點互斥租約（job_lock 表）：正常結束即釋放；只在持有節點當機時決定多久後可被接手（CONC-002～004）
+    lock:
+      lease-seconds: ${JOB_LOCK_LEASE_SECONDS:600}
 
 management:
   endpoints:

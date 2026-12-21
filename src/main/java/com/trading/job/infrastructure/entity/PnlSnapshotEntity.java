@@ -11,14 +11,18 @@ import java.time.OffsetDateTime;
 
 /**
  * 【職責】PnL／持倉日結快照實體（{@code pnl_snapshots}）。
- * <p>【技巧】JPA entity；以 {@code snapshotDate + symbol} 表達「某日某標的」結算點。
- * <p>【概念】快照是不可變歷史點；與即時 {@code positions} 分離，重跑同日靠應用層冪等跳過。
+ * <p>【技巧】JPA entity；以 {@code snapshotDate + symbol} 表達「某日某標的」結算點，並以唯一約束
+ * <br>{@code uk_pnl_snapshots_date_symbol} 在 DB 層保證一日一標的只有一列。
+ * <p>【概念】快照是不可變歷史點；與即時 {@code positions} 分離，重跑同日靠應用層冪等跳過；
+ * <br>多節點同時寫由 {@code job_lock} 互斥，唯一約束是租約失效時的最後防線（JOB-PNL-004）。
  * <p>【邊界】getter／setter 併入類別說明。
  */
 @Getter
 @Setter
 @Entity
-@Table(name = "pnl_snapshots")
+@Table(name = "pnl_snapshots",
+        uniqueConstraints = @UniqueConstraint(name = "uk_pnl_snapshots_date_symbol",
+                columnNames = {"snapshot_date", "symbol"}))
 public class PnlSnapshotEntity {
 
     @Id

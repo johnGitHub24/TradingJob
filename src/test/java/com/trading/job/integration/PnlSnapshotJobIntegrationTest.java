@@ -1,6 +1,7 @@
 package com.trading.job.integration;
 
 import com.trading.job.application.PnlSnapshotService;
+import com.trading.job.infrastructure.entity.PnlSnapshotEntity;
 import com.trading.job.infrastructure.entity.PositionEntity;
 import com.trading.job.infrastructure.repository.PnlSnapshotRepository;
 import com.trading.job.infrastructure.repository.PositionRepository;
@@ -9,12 +10,14 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.test.context.ActiveProfiles;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * 【職責】JOB-B 整合測試：真實 DB 驗證快照寫入、空持倉與同日冪等。
@@ -90,5 +93,26 @@ class PnlSnapshotJobIntegrationTest {
         assertThat(pnlSnapshotService.captureSnapshot()).isEqualTo(1);
         assertThat(pnlSnapshotService.captureSnapshot()).isZero();
         assertThat(pnlSnapshotRepository.findBySnapshotDate(LocalDate.now())).hasSize(1);
+    }
+
+    /**
+     * CASE-JOB-PNL-004：DB 最後防線——同日同標的第二列被唯一約束擋下。
+     * <br>Given: 已有今日 BTCUSDT 快照；When: 繞過 Service 直接再寫一列；Then: {@link DataIntegrityViolationException}、表仍 1 列。
+     * <br>integration-only：約束只存在於真 DB；即使租約失效（Job 跑超過 lease）也不會留下重複快照。
+     */
+    @Test
+    void JOB_PNL_004_UNIQUE_duplicateSnapshotRejectedByDb() {
+        pnlSnapshotRepository.saveAndFlush(snapshot("BTCUSDT"));
+
+        assertThatThrownBy(() -> pnlSnapshotRepository.saveAndFlush(snapshot("BTCUSDT")))
+                .isInstanceOf(DataIntegrityViolationException.class);
+        assertThat(pnlSnapshotRepository.findBySnapshotDate(LocalDate.now())).hasSize(1);
+    }
+
+    private PnlSnapshotEntity snapshot(String symbol) {
+        PnlSnapshotEntity s = new PnlSnapshotEntity();
+        s.setSnapshotDate(LocalDate.now());
+        s.setSymbol(symbol);
+        return s;
     }
 }

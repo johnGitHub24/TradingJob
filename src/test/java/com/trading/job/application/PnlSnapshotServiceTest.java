@@ -4,6 +4,7 @@ import com.trading.job.infrastructure.entity.PnlSnapshotEntity;
 import com.trading.job.infrastructure.entity.PositionEntity;
 import com.trading.job.infrastructure.repository.PnlSnapshotRepository;
 import com.trading.job.infrastructure.repository.PositionRepository;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -20,6 +21,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 /**
@@ -37,8 +39,31 @@ class PnlSnapshotServiceTest {
     @Mock
     private PnlSnapshotRepository pnlSnapshotRepository;
 
+    @Mock
+    private JobLockService jobLockService;
+
     @InjectMocks
     private PnlSnapshotService service;
+
+    @BeforeEach
+    void setUp() {
+        JobLockTestSupport.lockAlwaysAcquired(jobLockService);
+    }
+
+    /**
+     * CONC-003 單元層（與 {@code JobMutualExclusionIntegrationTest} 成對）：
+     * <br>Given: 另一節點持有 JOB-B 租約；When: captureSnapshot；Then: 0、不讀持倉、不寫快照。
+     */
+    @Test
+    void CONC_003_lockHeldByOtherNode_skipsWithoutWritingSnapshots() {
+        JobLockTestSupport.lockHeldElsewhere(jobLockService);
+
+        int written = service.captureSnapshot();
+
+        assertThat(written).isZero();
+        verify(jobLockService).runExclusively(eq(PnlSnapshotService.JOB_NAME), any());
+        verifyNoInteractions(positionRepository, pnlSnapshotRepository);
+    }
 
     private PositionEntity position(String symbol, String qty, String pnl) {
         PositionEntity p = new PositionEntity();

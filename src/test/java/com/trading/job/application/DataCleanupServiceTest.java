@@ -16,6 +16,9 @@ import java.util.Collection;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 /**
@@ -33,13 +36,33 @@ class DataCleanupServiceTest {
     @Mock
     private FailedCommandRepository failedCommandRepository;
 
+    @Mock
+    private JobLockService jobLockService;
+
     private final JobProperties jobProperties = new JobProperties();
 
     private DataCleanupService service;
 
     @BeforeEach
     void setUp() {
-        service = new DataCleanupService(orderEventRepository, failedCommandRepository, jobProperties);
+        service = new DataCleanupService(orderEventRepository, failedCommandRepository, jobProperties, jobLockService);
+        JobLockTestSupport.lockAlwaysAcquired(jobLockService);
+    }
+
+    /**
+     * CONC-004 單元層（與 {@code JobMutualExclusionIntegrationTest} 成對）：
+     * <br>Given: 另一節點持有 JOB-D 租約；When: cleanup；Then: CleanupResult(0,0)、不執行任何 DELETE。
+     */
+    @Test
+    void CONC_004_lockHeldByOtherNode_skipsWithoutDeleting() {
+        JobLockTestSupport.lockHeldElsewhere(jobLockService);
+
+        DataCleanupService.CleanupResult result = service.cleanup();
+
+        assertThat(result.deletedOrderEvents()).isZero();
+        assertThat(result.deletedFailedCommands()).isZero();
+        verify(jobLockService).runExclusively(eq(DataCleanupService.JOB_NAME), any());
+        verifyNoInteractions(orderEventRepository, failedCommandRepository);
     }
 
     /**

@@ -1,0 +1,11 @@
+{
+  "description": "CONC-002 JOB-A 多節點互斥：2 筆逾時 NEW 訂單，2 個節點同時跑逾時取消 → 兩條都無例外、合計取消 2 筆、每張單只 1 筆 CANCELLED 事件",
+  "threads": 2,
+  "rendezvousMillis": 1500,
+  "staleOrders": [
+    { "clientOrderId": "conc-002-a", "symbol": "BTCUSDT", "side": "BUY", "quantity": 1, "price": 65000, "ageDays": 2 },
+    { "clientOrderId": "conc-002-b", "symbol": "ETHUSDT", "side": "SELL", "quantity": 2, "price": 3000, "ageDays": 2 }
+  ],
+  "expectedTotalCancelled": 2,
+  "expectedCancelledEventsPerOrder": 1
+}

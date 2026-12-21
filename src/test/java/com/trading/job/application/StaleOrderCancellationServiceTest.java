@@ -25,6 +25,7 @@ import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 /**
@@ -42,13 +43,32 @@ class StaleOrderCancellationServiceTest {
     @Mock
     private OrderEventService orderEventService;
 
+    @Mock
+    private JobLockService jobLockService;
+
     private final JobProperties jobProperties = new JobProperties();
 
     private StaleOrderCancellationService service;
 
     @BeforeEach
     void setUp() {
-        service = new StaleOrderCancellationService(orderRepository, orderEventService, jobProperties);
+        service = new StaleOrderCancellationService(orderRepository, orderEventService, jobProperties, jobLockService);
+        JobLockTestSupport.lockAlwaysAcquired(jobLockService);
+    }
+
+    /**
+     * CONC-002 單元層（與 {@code JobMutualExclusionIntegrationTest} 成對）：
+     * <br>Given: 另一節點持有 JOB-A 租約（runExclusively 回 empty）；When: cancelStaleOrders；Then: 0、不查詢不寫庫。
+     */
+    @Test
+    void CONC_002_lockHeldByOtherNode_skipsWithoutTouchingOrders() {
+        JobLockTestSupport.lockHeldElsewhere(jobLockService);
+
+        int cancelled = service.cancelStaleOrders();
+
+        assertThat(cancelled).isZero();
+        verify(jobLockService).runExclusively(eq(StaleOrderCancellationService.JOB_NAME), any());
+        verifyNoInteractions(orderRepository, orderEventService);
     }
 
     private OrderEntity order(long id, OrderStatus status) {

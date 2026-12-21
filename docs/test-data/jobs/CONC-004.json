@@ -1,0 +1,9 @@
+{
+  "description": "CONC-004 JOB-D 多節點互斥：3 筆過期訂單事件，2 個節點同時跑清理 → 兩條都無例外、刪除只執行 1 次、合計刪 3 筆",
+  "threads": 2,
+  "rendezvousMillis": 1500,
+  "expiredEvents": 3,
+  "expiredAgeDays": 31,
+  "expectedDeleteCalls": 1,
+  "expectedTotalDeletedEvents": 3
+}

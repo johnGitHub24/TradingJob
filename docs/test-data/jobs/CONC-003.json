@@ -1,0 +1,11 @@
+{
+  "description": "CONC-003 JOB-B 多節點互斥：2 筆持倉，2 個節點同時寫當日 PnL 快照 → 兩條都無例外、合計寫 2 列、每個（日期, 標的）只 1 列",
+  "threads": 2,
+  "rendezvousMillis": 1500,
+  "positions": [
+    { "symbol": "BTCUSDT", "quantity": 0.5, "avgPrice": 65000, "markPrice": 66000, "unrealizedPnl": 500 },
+    { "symbol": "ETHUSDT", "quantity": 2, "avgPrice": 3000, "markPrice": 2950, "unrealizedPnl": -100 }
+  ],
+  "expectedTotalWritten": 2,
+  "expectedRowsPerSymbol": 1
+}

@@ -22,6 +22,19 @@ public class JobProperties {
     private PnlSnapshot pnlSnapshot = new PnlSnapshot();
     private Retry retry = new Retry();
     private Cleanup cleanup = new Cleanup();
+    private Lock lock = new Lock();
+
+    /**
+     * 【職責】JOB-A／B／D 多節點互斥租約（{@code job_lock}）設定。
+     * <p>【技巧】YAML {@code trading.job.lock}；由 {@code JobLockService} 讀取。
+     * <p>【概念】Job 正常結束會主動釋放；leaseSeconds 只在持有節點當機時決定「多久後別人能接手」，
+     * <br>須大於單次 Job 的最長執行時間，否則慢節點還在跑時鎖就過期、另一節點可能同時進場。
+     */
+    @Getter
+    @Setter
+    public static class Lock {
+        private long leaseSeconds = 600;
+    }
 
     /**
      * 【職責】Cron {@link org.springframework.scheduling.TaskScheduler} 執行緒池設定。

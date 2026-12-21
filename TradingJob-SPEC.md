@@ -56,6 +56,10 @@ See [docs/architecture.md](docs/architecture.md).
 
 多節點（或排程＋手動 API）同時執行 JOB-C 時，每筆指令以條件式 UPDATE 搶撿取權（租約 `trading.job.retry.lease-seconds`，預設 120 秒），同一筆只會被一個節點重放（CONC-001）。
 
+### JOB-A／B／D 多節點互斥
+
+同一時間只有一個節點執行 JOB-A／B／D：`job_lock` 表一 Job 一列，以條件式 UPDATE 搶租約（`trading.job.lock.lease-seconds`，預設 600 秒，env `JOB_LOCK_LEASE_SECONDS`），Job 在獨立交易內執行、commit 後釋放；搶不到鎖的節點本次略過，影響筆數回 0（CONC-002～004）。JOB-B 另以 `pnl_snapshots (snapshot_date, symbol)` 唯一約束當最後防線（JOB-PNL-004）。
+
 ### Cron（預設，可用環境變數覆寫）
 
 | Job | Cron | 設定鍵 |
@@ -65,7 +69,7 @@ See [docs/architecture.md](docs/architecture.md).
 | JOB-C | `0 * * * * *` | `trading.job.retry.cron` |
 | JOB-D | `0 30 0 * * *` | `trading.job.cleanup.cron` |
 
-Scheduler pool：`trading.job.scheduler.pool-size`（預設 4）。
+Scheduler pool：`trading.job.scheduler.pool-size`（預設 4）。Job 互斥租約：`trading.job.lock.lease-seconds`（預設 600）。
 
 ## 4. Test DoD
 
