@@ -1,0 +1,16 @@
+{
+  "description": "CONC-005 JOB-A 與 Engine 併發寫同一張單：JOB-A 已讀到 2 張逾時 NEW 單後，Engine 把 A 全部成交（FILLED）、B 部分成交（PARTIALLY_FILLED 0.4）並 commit → JOB-A 不得覆寫：A 維持 FILLED、無 CANCELLED 事件；B 剩餘量照常取消但已成交量 0.4 保留；回報只取消 1 張、無例外",
+  "staleOrders": [
+    {
+      "clientOrderId": "conc-005-filled", "symbol": "BTCUSDT", "side": "BUY", "quantity": 1, "price": 65000, "ageDays": 2,
+      "engineStatus": "FILLED", "engineFilledQuantity": 1,
+      "expectedStatus": "FILLED", "expectedFilledQuantity": 1, "expectedCancelledEvents": 0
+    },
+    {
+      "clientOrderId": "conc-005-partial", "symbol": "ETHUSDT", "side": "SELL", "quantity": 1, "price": 3000, "ageDays": 2,
+      "engineStatus": "PARTIALLY_FILLED", "engineFilledQuantity": 0.4,
+      "expectedStatus": "CANCELLED", "expectedFilledQuantity": 0.4, "expectedCancelledEvents": 1
+    }
+  ],
+  "expectedTotalCancelled": 1
+}

@@ -36,6 +36,7 @@
 | `FailedCommandIdempotencyIntegrationTest` | IDEM-001（Engine 409＝已處理） |
 | `DataCleanupServiceTest` | JOB-D |
 | `JobMutualExclusionIntegrationTest` | CONC-002／003／004（JOB-A／B／D 兩節點同時跑） |
+| `StaleOrderEngineRaceIntegrationTest` | CONC-005（JOB-A 讀完逾時單後 Engine 成交） |
 | `JobLockServiceTest` | LOCK-001～004（`job_lock` 搶鎖／釋放順序） |
 | `JobControllerTest` | 手動觸發 API |
 | `SchedulingConfigTest` | ThreadPoolTaskScheduler |
@@ -57,6 +58,7 @@
 | Concurrency | CONC-002 | `JobMutualExclusionIntegrationTest`、`StaleOrderCancellationServiceTest` | 2 個節點同時跑 JOB-A（2 張逾時單）→ 兩條合計只取消 2 張、每張只有 1 筆 `CANCELLED` 事件、兩條都無例外。整合層以 Spy 在寫 `CANCELLED` 事件處設會合點，修前兩條必定都進到取消段。單元層：鎖被別的節點持有 → 回 0、完全不碰 Repository | 成對（`job_lock` 互斥 integration-only） |
 | Concurrency | CONC-003 | `JobMutualExclusionIntegrationTest`、`PnlSnapshotServiceTest` | 2 個節點同時跑 JOB-B（2 個 symbol）→ 合計寫 2 筆、每個 symbol 當日只 1 列（同日併發重跑，補 JOB-PNL-003 的併發面）。會合點在「查當日是否已有快照」之後 | 成對 |
 | Concurrency | CONC-004 | `JobMutualExclusionIntegrationTest`、`DataCleanupServiceTest` | 2 個節點同時跑 JOB-D（3 筆過期事件）→ `deleteByCreatedAtBefore` 只被呼叫 1 次、合計刪 3 筆。會合點在 DELETE 之前 | 成對 |
+| Concurrency | CONC-005 | `StaleOrderEngineRaceIntegrationTest`、`StaleOrderCancellationServiceTest` | JOB-A 已讀到 2 張逾時 NEW 單後，Engine（另一條連線）把 A 全部成交（FILLED）、B 部分成交 0.4（PARTIALLY_FILLED）並 commit，JOB-A 才繼續 → 回報取消 1 張、無例外；A 維持 FILLED、`filled_quantity`=1、無 `CANCELLED` 事件；B 剩餘量取消（CANCELLED）、`filled_quantity`=0.4 保留、1 筆 `CANCELLED` 事件。整合層以 Spy 在候選查詢回傳後同步跑 Engine 寫入，時序固定、修前必紅。單元層：條件式取消回 0 → 不寫事件、不計數、不 `save`，同批另一張照常取消 | 成對（條件式 UPDATE 原子性 integration-only） |
 | Concurrency | LOCK-001～004 | `JobLockServiceTest` | 001：租約過期 → UPDATE 搶到，順序為搶鎖 → 交易 commit → 釋放；002：列不存在 → INSERT 持有並執行；003：持有中／INSERT 撞主鍵 → 回 empty、不執行、不開交易、不釋放；004：Job 丟例外 → rollback 後仍釋放、例外往外拋 | unit-layer-only（整合面由 CONC-002～004 覆蓋） |
 | Idempotency | JOB-PNL-004 | `PnlSnapshotJobIntegrationTest` | 同日同 symbol 寫第二列 → DB 唯一約束 `uk_pnl_snapshots_date_symbol` 拒絕（`DataIntegrityViolationException`），當日仍只 1 列；租約失效時的最後防線 | integration-only（約束只存在於 DB） |
 | Kafka | — | — | **N/A**：無 Kafka 依賴、無 `@KafkaListener`（失敗指令來源是共用 DB 的 `failed_commands` 表） | — |
@@ -71,6 +73,7 @@
 | CONC-002 | `jobs/CONC-002.json` | 執行緒數、會合等待毫秒、逾時單（ageDays=2）、預期總取消數／每張 CANCELLED 事件數 |
 | CONC-003 | `jobs/CONC-003.json` | 執行緒數、會合等待毫秒、持倉（BTCUSDT／ETHUSDT）、預期總寫入數／每 symbol 列數 |
 | CONC-004 | `jobs/CONC-004.json` | 執行緒數、會合等待毫秒、過期事件數與天數、預期 DELETE 呼叫數／總刪除數 |
+| CONC-005 | `jobs/CONC-005.json` | 逾時單（ageDays=2）、Engine 寫入的狀態與已成交量、每張單預期狀態／已成交量／CANCELLED 事件數、預期總取消數 |
 
 > JOB-RETRY-004 成對已對齊（2026-12-20）：原整合層 `SKIP_FUTURE_notDueCommandIsSkipped` 改編號為 **JOB-RETRY-005**（並補單元）；JOB-RETRY-004＝風控終態，整合層補 `FailedCommandRetryFailureIntegrationTest#JOB_RETRY_004_RISK_REJECT_terminalNoRetry`。
 
@@ -84,8 +87,7 @@
 | CONC-003 | 兩個節點同時跑 JOB-B：每個 symbol 當日寫出 **2 列**快照（共 4 列） | 同上；「先查當日有沒有」的冪等檢查在兩邊都看到「沒有」 | 同上 `job_lock`；另見 JOB-PNL-004 |
 | CONC-004 | 兩個節點同時跑 JOB-D：`deleteByCreatedAtBefore` 被呼叫 **2 次**（`TooManyActualInvocations`） | 同上 | 同上 `job_lock` |
 | JOB-PNL-004 | 同日同 symbol 直接寫第二列不會失敗 | `pnl_snapshots` 沒有 `(snapshot_date, symbol)` 唯一約束，冪等只靠應用層查詢 | `PnlSnapshotEntity` 加 `uk_pnl_snapshots_date_symbol`；既有 PostgreSQL 先清重複列再加約束（SQL 見 `docs/資料庫設計.md`） |
-
-> 尚未處理（範圍外）：JOB-A 以「讀 → 改狀態 → save」取消訂單，若 Engine 在同一時間對同一張單成交，仍可能覆寫 Engine 的結果（lost update）；之後可改為 `UPDATE orders SET status='CANCELLED' WHERE id=? AND status IN (...)` 的條件式更新。
+| CONC-005 | JOB-A 讀完逾時單後 Engine 才成交並 commit：回報取消 **2** 張（應為 1）；已 FILLED 的單被蓋回 **CANCELLED**、多寫 1 筆 `CANCELLED` 事件；兩張單的 `filled_quantity` 都被歸零（1→0、0.4→0） | JOB-A「讀 → 改狀態 → `save`」：`job_lock` 只擋 JOB-A 多節點，擋不住 Engine；Hibernate 預設整列 UPDATE，用讀取當下的舊值覆寫 status 與 `filled_quantity`（lost update） | 新增 `OrderRepository#cancelIfStillCancellable`（`UPDATE ... WHERE id=? AND status IN (NEW, PARTIALLY_FILLED)`，只寫 status／reject_reason／updated_at），回 1 才寫 `CANCELLED` 事件並計數，回 0 略過且不丟例外；不改 schema。部分成交單仍取消剩餘量、保留已成交量。驗證：修前 CONC-005 整合層 5 項斷言失敗（如上）、單元層回報 2≠1；修後兩層皆綠 |
 
 ## DoD
 

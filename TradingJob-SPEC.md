@@ -60,6 +60,10 @@ See [docs/architecture.md](docs/architecture.md).
 
 同一時間只有一個節點執行 JOB-A／B／D：`job_lock` 表一 Job 一列，以條件式 UPDATE 搶租約（`trading.job.lock.lease-seconds`，預設 600 秒，env `JOB_LOCK_LEASE_SECONDS`），Job 在獨立交易內執行、commit 後釋放；搶不到鎖的節點本次略過，影響筆數回 0（CONC-002～004）。JOB-B 另以 `pnl_snapshots (snapshot_date, symbol)` 唯一約束當最後防線（JOB-PNL-004）。
 
+### JOB-A 與 Engine 併發寫同一張單
+
+`job_lock` 只擋 JOB-A 自己的多節點；Engine 不經租約、隨時可能成交。JOB-A 取消改用條件式 UPDATE（`WHERE id=? AND status IN ('NEW','PARTIALLY_FILLED')`），只寫 `status`／`reject_reason`／`updated_at`：讀到候選後若 Engine 已把單改成 FILLED（或其他終態）並 commit，該單略過、不寫 `CANCELLED` 事件、**不計入**影響筆數，同批其他單照常取消；若 Engine 只是部分成交（PARTIALLY_FILLED），仍取消剩餘量，`filled_quantity` 保留 Engine 的值（CONC-005）。
+
 ### Cron（預設，可用環境變數覆寫）
 
 | Job | Cron | 設定鍵 |
