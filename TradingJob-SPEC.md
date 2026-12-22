@@ -64,6 +64,8 @@ See [docs/architecture.md](docs/architecture.md).
 
 `job_lock` 只擋 JOB-A 自己的多節點；Engine 不經租約、隨時可能成交。JOB-A 取消改用條件式 UPDATE（`WHERE id=? AND status IN ('NEW','PARTIALLY_FILLED')`），只寫 `status`／`reject_reason`／`updated_at`：讀到候選後若 Engine 已把單改成 FILLED（或其他終態）並 commit，該單略過、不寫 `CANCELLED` 事件、**不計入**影響筆數，同批其他單照常取消；若 Engine 只是部分成交（PARTIALLY_FILLED），仍取消剩餘量，`filled_quantity` 保留 Engine 的值（CONC-005）。
 
+反方向由 Engine 負責：APIGatewayMQ `engine` 的成交／取消／JOB-A 也改為比對目前狀態的條件式 UPDATE（APIGatewayMQ `8c7b8ac`，CONC-004～006），JOB-A 先取消的單，Engine 補成交回 422 `ORDER_NOT_FILLABLE`，不會復活、也不動持倉。兩邊皆未用 `@Version`：共用 `orders` 表時，一方的條件式 UPDATE 不會遞增另一方的版本欄。
+
 ### Cron（預設，可用環境變數覆寫）
 
 | Job | Cron | 設定鍵 |
